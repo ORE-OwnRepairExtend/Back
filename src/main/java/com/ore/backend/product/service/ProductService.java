@@ -25,7 +25,9 @@ import com.ore.backend.repairHistory.repository.RepairHistoryRepository;
 import com.ore.backend.repairReminder.repository.RepairReminderRepository;
 import com.ore.backend.user.entity.UserEntity;
 import com.ore.backend.user.repository.UserRepository;
+import com.ore.backend.product.event.ProductCreatedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -54,6 +56,7 @@ public class ProductService {
     private final ChatSessionRepository chatSessionRepository;
     private final FamilyMembershipRepository familyMembershipRepository;
     private final ProductAccessService productAccessService;
+    private final ApplicationEventPublisher eventPublisher;
 
     // 제품 등록
     @Transactional
@@ -102,6 +105,8 @@ public class ProductService {
 
             productUserManualRepository.save(userManual);
         }
+
+        eventPublisher.publishEvent(new ProductCreatedEvent(savedProduct.getProductId()));
 
         return CreateProductResponse.from(savedProduct);
     }

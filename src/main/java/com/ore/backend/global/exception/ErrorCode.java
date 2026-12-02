@@ -47,6 +47,7 @@ public enum ErrorCode {
     FORBIDDEN_OWNERSHIP_TRANSFER_REQUEST(HttpStatus.FORBIDDEN, "제품 소유자만 소유권 이전을 요청할 수 있습니다."),
     FORBIDDEN_OWNERSHIP_TRANSFER(HttpStatus.FORBIDDEN, "해당 소유권 이전 요청을 처리할 권한이 없습니다."),
     FORBIDDEN_REPAIR_HISTORY_MODIFICATION(HttpStatus.FORBIDDEN, "소유권 이전 전 등록된 수리 이력은 수정하거나 삭제할 수 없습니다."),
+    FORBIDDEN_PRODUCT_ACCESS(HttpStatus.FORBIDDEN, "해당 제품에 접근할 권한이 없습니다."),
 
     // 404
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
@@ -63,6 +64,7 @@ public enum ErrorCode {
     FAMILY_MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "가족 구성원을 찾을 수 없습니다."),
     OWNERSHIP_TRANSFER_RECIPIENT_NOT_FOUND(HttpStatus.NOT_FOUND, "소유권을 이전할 사용자를 찾을 수 없습니다."),
     OWNERSHIP_TRANSFER_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 소유권 이전 요청을 찾을 수 없습니다."),
+    RECALL_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 리콜 정보를 찾을 수 없습니다."),
 
     // 409
     PRODUCT_IMAGE_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 등록된 제품 이미지가 있습니다."),

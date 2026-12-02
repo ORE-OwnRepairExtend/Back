@@ -13,7 +13,7 @@ import java.util.UUID;
 
 public interface NotificationRepository extends JpaRepository<NotificationEntity, UUID> {
 
-    @EntityGraph(attributePaths = {"product", "reminder"})
+    @EntityGraph(attributePaths = {"product", "product.user", "reminder"})
     List<NotificationEntity> findByUser_UserIdOrderByCreatedAtDesc(UUID userId);
 
     boolean existsByProduct_ProductIdAndNotificationTypeAndStatus(
@@ -26,6 +26,13 @@ public interface NotificationRepository extends JpaRepository<NotificationEntity
             UUID reminderId,
             NotificationType notificationType,
             ReminderNotificationStage reminderStage
+    );
+
+    boolean existsByUser_UserIdAndProduct_ProductIdAndNotificationTypeAndReferenceId(
+            UUID userId,
+            UUID productId,
+            NotificationType notificationType,
+            UUID referenceId
     );
 
     long countByUser_UserIdAndIsReadFalse(UUID userId);
@@ -42,6 +49,11 @@ public interface NotificationRepository extends JpaRepository<NotificationEntity
     );
 
     List<NotificationEntity> findByUser_UserIdAndIsReadFalse(UUID userId);
+
+    List<NotificationEntity> findByUser_UserIdAndIsReadFalseAndNotificationTypeNot(
+            UUID userId,
+            NotificationType notificationType
+    );
 
     void deleteByReminder_ReminderId(UUID reminderId);
 

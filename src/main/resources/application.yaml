@@ -38,3 +38,7 @@ cloud:
 ai:
   server:
     url: http://localhost:8000
+
+safety-korea:
+  auth-key: ${SAFETY_KOREA_AUTH_KEY:}
+  recall-sync-cron: ${SAFETY_KOREA_RECALL_SYNC_CRON:0 0 3 * * *}

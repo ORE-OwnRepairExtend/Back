@@ -7,6 +7,7 @@ import com.ore.backend.notification.dto.NotificationUnreadCountResponse;
 import com.ore.backend.notification.dto.UpdateAllNotificationsReadResponse;
 import com.ore.backend.notification.dto.UpdateNotificationReadResponse;
 import com.ore.backend.notification.entity.NotificationEntity;
+import com.ore.backend.notification.entity.NotificationType;
 import com.ore.backend.notification.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,7 @@ public class NotificationService {
 
         return notificationRepository.findByUser_UserIdOrderByCreatedAtDesc(userId)
                 .stream()
-                .map(GetNotificationResponse::from)
+                .map(notification -> GetNotificationResponse.from(notification, userId))
                 .toList();
     }
 
@@ -64,7 +65,10 @@ public class NotificationService {
     public UpdateAllNotificationsReadResponse updateAllRead(UUID userId) {
         // 안 읽은 알림 조회
         List<NotificationEntity> unreadNotifications =
-                notificationRepository.findByUser_UserIdAndIsReadFalse(userId);
+                notificationRepository.findByUser_UserIdAndIsReadFalseAndNotificationTypeNot(
+                        userId,
+                        NotificationType.RECALL
+                );
 
         unreadNotifications.forEach(NotificationEntity::updateRead);
 
