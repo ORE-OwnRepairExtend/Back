@@ -10,7 +10,7 @@ public class RecallSyncScheduler {
 
     private final RecallSyncService recallSyncService;
 
-    @Scheduled(cron = "${safety-korea.recall-sync-cron}")
+    @Scheduled(cron = "${safety-korea.recall-sync-cron}", zone = "Asia/Seoul")
     public void syncRecalls() {
         recallSyncService.syncAllProducts();
     }
