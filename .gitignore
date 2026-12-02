@@ -39,6 +39,9 @@ out/
 # Logs
 *.log
 
+# Temporary artifacts
+tmp/
+
 # Env
 .env
 
