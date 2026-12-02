@@ -32,4 +32,8 @@ public interface ProductRepository extends JpaRepository<ProductEntity, UUID> {
 
     @EntityGraph(attributePaths = "user")
     List<ProductEntity> findByUser_UserIdInOrderByCreatedAtDesc(Collection<UUID> userIds);
+
+    @EntityGraph(attributePaths = {"user", "model"})
+    @Query("select p from ProductEntity p where p.model is not null")
+    List<ProductEntity> findAllWithModelAndUser();
 }

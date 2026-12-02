@@ -62,6 +62,8 @@ jobs:
             AWS_ACCESS_KEY=${{ secrets.AWS_ACCESS_KEY }}
             AWS_SECRET_KEY=${{ secrets.AWS_SECRET_KEY }}
             AWS_S3_BUCKET=${{ secrets.AWS_S3_BUCKET }}
+
+            SAFETY_KOREA_AUTH_KEY=${{ secrets.SAFETY_KOREA_AUTH_KEY }}
             EOF
 
             chmod 600 /home/ec2-user/app/.env

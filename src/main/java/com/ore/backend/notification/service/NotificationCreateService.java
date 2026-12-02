@@ -11,9 +11,14 @@ import com.ore.backend.family.entity.FamilyInvitationEntity;
 import com.ore.backend.family.entity.FamilyInvitationStatus;
 import com.ore.backend.ownershipTransfer.entity.OwnershipTransferEntity;
 import com.ore.backend.ownershipTransfer.entity.OwnershipTransferStatus;
+import com.ore.backend.recall.entity.ProductRecallEntity;
+import com.ore.backend.family.repository.FamilyMembershipRepository;
+import com.ore.backend.user.entity.UserEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +27,7 @@ public class NotificationCreateService {
     private final NotificationRepository notificationRepository;
     private final NotificationStatusCalculator statusCalculator;
     private final NotificationMessageCreator messageCreator;
+    private final FamilyMembershipRepository familyMembershipRepository;
 
     // 보증기간 알림 생성
     @Transactional
@@ -135,5 +141,46 @@ public class NotificationCreateService {
                 .build();
 
         notificationRepository.save(notification);
+    }
+
+    @Transactional
+    public void createRecallNotifications(ProductRecallEntity productRecall) {
+        ProductEntity product = productRecall.getProduct();
+        List<UserEntity> recipients = new java.util.ArrayList<>();
+        recipients.add(product.getUser());
+        familyMembershipRepository.findByUser_UserIdAndDeletedAtIsNullOrderByCreatedAtAsc(product.getUser().getUserId())
+                .forEach(membership -> recipients.add(membership.getFamilyUser()));
+
+        String productLabel = product.getNickname() == null || product.getNickname().isBlank()
+                ? product.getName()
+                : product.getNickname();
+
+        for (UserEntity recipient : recipients) {
+            boolean alreadyExists = notificationRepository
+                    .existsByUser_UserIdAndProduct_ProductIdAndNotificationTypeAndReferenceId(
+                            recipient.getUserId(),
+                            product.getProductId(),
+                            NotificationType.RECALL,
+                            productRecall.getRecall().getRecallId()
+                    );
+
+            if (alreadyExists) {
+                continue;
+            }
+
+            notificationRepository.save(NotificationEntity.builder()
+                    .user(recipient)
+                    .product(product)
+                    .reminder(null)
+                    .notificationType(NotificationType.RECALL)
+                    .status(null)
+                    .reminderStage(null)
+                    .message(productLabel + "(" + product.getName() + ")에 대한 제품 리콜 안내가 있습니다.")
+                    .referenceType("RECALL")
+                    .referenceId(productRecall.getRecall().getRecallId())
+                    .invitationStatus(null)
+                    .ownershipTransferStatus(null)
+                    .build());
+        }
     }
 }

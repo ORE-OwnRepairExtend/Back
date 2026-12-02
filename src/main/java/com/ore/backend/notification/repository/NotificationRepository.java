@@ -28,6 +28,13 @@ public interface NotificationRepository extends JpaRepository<NotificationEntity
             ReminderNotificationStage reminderStage
     );
 
+    boolean existsByUser_UserIdAndProduct_ProductIdAndNotificationTypeAndReferenceId(
+            UUID userId,
+            UUID productId,
+            NotificationType notificationType,
+            UUID referenceId
+    );
+
     long countByUser_UserIdAndIsReadFalse(UUID userId);
 
     Optional<NotificationEntity> findByNotificationIdAndUser_UserId(

@@ -18,14 +18,23 @@ public class ProductAccessService {
     private final FamilyMembershipRepository familyMembershipRepository;
 
     public void validateReadAccess(UUID userId, ProductEntity product) {
+        if (!hasReadAccess(userId, product)) {
+            throw new CustomException(ErrorCode.PRODUCT_NOT_FOUND);
+        }
+    }
+
+    public void validateReadAccessOrForbidden(UUID userId, ProductEntity product) {
+        if (!hasReadAccess(userId, product)) {
+            throw new CustomException(ErrorCode.FORBIDDEN_PRODUCT_ACCESS);
+        }
+    }
+
+    private boolean hasReadAccess(UUID userId, ProductEntity product) {
         boolean isOwner = product.getUser().getUserId().equals(userId);
-        boolean isFamilyMember = !isOwner && familyMembershipRepository.existsActiveRelationshipBetween(
+
+        return isOwner || familyMembershipRepository.existsActiveRelationshipBetween(
                 userId,
                 product.getUser().getUserId()
         );
-
-        if (!isOwner && !isFamilyMember) {
-            throw new CustomException(ErrorCode.PRODUCT_NOT_FOUND);
-        }
     }
 }
