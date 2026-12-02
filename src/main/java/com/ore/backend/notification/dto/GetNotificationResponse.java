@@ -27,6 +27,10 @@ public class GetNotificationResponse {
 
     private NotificationType notificationType;
 
+    private Boolean isFamilyRecall;
+
+    private String ownerName;
+
     private NotificationStatus status;
 
     private FamilyInvitationStatus invitationStatus;
@@ -43,7 +47,10 @@ public class GetNotificationResponse {
 
     private LocalDateTime createdAt;
 
-    public static GetNotificationResponse from(NotificationEntity notification) {
+    public static GetNotificationResponse from(NotificationEntity notification, UUID currentUserId) {
+        boolean isRecall = notification.getNotificationType() == NotificationType.RECALL
+                && notification.getProduct() != null;
+
         return GetNotificationResponse.builder()
                 .notificationId(notification.getNotificationId())
                 .productId(notification.getProduct() == null
@@ -59,6 +66,12 @@ public class GetNotificationResponse {
                         ? null
                         : notification.getReminder().getReminderId())
                 .notificationType(notification.getNotificationType())
+                .isFamilyRecall(isRecall
+                        ? !notification.getProduct().getUser().getUserId().equals(currentUserId)
+                        : null)
+                .ownerName(isRecall
+                        ? notification.getProduct().getUser().getName()
+                        : null)
                 .status(notification.getStatus())
                 .invitationStatus(notification.getInvitationStatus())
                 .ownershipTransferStatus(notification.getOwnershipTransferStatus())
