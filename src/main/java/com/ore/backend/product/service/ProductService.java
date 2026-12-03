@@ -78,6 +78,16 @@ public class ProductService {
                 model = modelOptional.get();
                 officialManualExists = productManualRepository.existsByModel(model);
             }
+        } else {
+            Optional<ProductModelEntity> modelOptional = resolveModel(
+                    request.getBrandName(),
+                    request.getModelNumber()
+            );
+
+            if (modelOptional.isPresent()) {
+                model = modelOptional.get();
+                officialManualExists = productManualRepository.existsByModel(model);
+            }
         }
 
         // 매뉴얼 필수 여부 검증
@@ -132,8 +142,10 @@ public class ProductService {
 
     // OCR 또는 사용자가 확인한 모델 정보를 제품 모델로 연결
     private Optional<ProductModelEntity> resolveModelBySource(ProductSourceEntity source) {
-        String modelNumber = source.getModelNumber();
+        return resolveModel(source.getBrandName(), source.getModelNumber());
+    }
 
+    private Optional<ProductModelEntity> resolveModel(String brandName, String modelNumber) {
         if (modelNumber == null || modelNumber.isBlank()) {
             return Optional.empty();
         }
@@ -141,7 +153,7 @@ public class ProductService {
         return productModelRepository.findByModelNumber(modelNumber)
                 .or(() -> Optional.of(productModelRepository.save(
                         ProductModelEntity.builder()
-                                .brandName(source.getBrandName())
+                                .brandName(brandName)
                                 .modelNumber(modelNumber)
                                 .build()
                 )));
