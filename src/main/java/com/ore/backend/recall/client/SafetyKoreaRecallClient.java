@@ -1,6 +1,7 @@
 package com.ore.backend.recall.client;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -8,6 +9,7 @@ import org.springframework.web.client.RestClient;
 import java.util.List;
 
 @Component
+@Slf4j
 @RequiredArgsConstructor
 public class SafetyKoreaRecallClient {
 
@@ -41,10 +43,19 @@ public class SafetyKoreaRecallClient {
                     .retrieve()
                     .body(SafetyKoreaRecallResponse.class);
 
-            return isSuccessful(response) && response.getResultData() != null
-                    ? response.getResultData()
-                    : List.of();
-        } catch (Exception ignored) {
+            if (!isSuccessful(response)) {
+                log.warn(
+                        "제품안전정보센터 리콜 목록 조회 실패: modelNumber={}, resultCode={}, resultMessage={}",
+                        modelName,
+                        response == null ? null : response.getResultCode(),
+                        response == null ? null : response.getResultMsg()
+                );
+                return List.of();
+            }
+
+            return response.getResultData() != null ? response.getResultData() : List.of();
+        } catch (Exception exception) {
+            log.warn("제품안전정보센터 리콜 목록 호출 중 예외 발생: modelNumber={}", modelName, exception);
             return List.of();
         }
     }
@@ -67,10 +78,19 @@ public class SafetyKoreaRecallClient {
                     .retrieve()
                     .body(SafetyKoreaRecallDetailResponse.class);
 
-            return isSuccessful(response) && response.getResultData() != null
-                    ? response.getResultData()
-                    : null;
-        } catch (Exception ignored) {
+            if (!isSuccessful(response)) {
+                log.warn(
+                        "제품안전정보센터 리콜 상세 조회 실패: recallUid={}, resultCode={}, resultMessage={}",
+                        recallUid,
+                        response == null ? null : response.getResultCode(),
+                        response == null ? null : response.getResultMsg()
+                );
+                return null;
+            }
+
+            return response.getResultData();
+        } catch (Exception exception) {
+            log.warn("제품안전정보센터 리콜 상세 호출 중 예외 발생: recallUid={}", recallUid, exception);
             return null;
         }
     }

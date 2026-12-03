@@ -4,6 +4,8 @@ import com.ore.backend.notification.service.NotificationCreateService;
 import com.ore.backend.product.entity.ProductEntity;
 import com.ore.backend.product.repository.ProductRepository;
 import com.ore.backend.productModel.entity.ProductModelEntity;
+import com.ore.backend.productModel.repository.ProductModelRepository;
+import com.ore.backend.productSource.entity.ProductSourceEntity;
 import com.ore.backend.recall.client.SafetyKoreaRecallClient;
 import com.ore.backend.recall.client.SafetyKoreaRecallResponse;
 import com.ore.backend.recall.entity.ProductRecallEntity;
@@ -26,6 +28,7 @@ import java.util.UUID;
 public class RecallSyncService {
 
     private final ProductRepository productRepository;
+    private final ProductModelRepository productModelRepository;
     private final RecallRepository recallRepository;
     private final RecallImageRepository recallImageRepository;
     private final ProductRecallRepository productRecallRepository;
@@ -38,7 +41,7 @@ public class RecallSyncService {
             return;
         }
 
-        productRepository.findAllWithModelAndUser()
+        productRepository.findAllWithRecallDetails()
                 .forEach(product -> sync(product));
     }
 
@@ -53,7 +56,7 @@ public class RecallSyncService {
     }
 
     private void sync(ProductEntity product) {
-        ProductModelEntity model = product.getModel();
+        ProductModelEntity model = resolveProductModel(product);
 
         if (model == null || model.getModelNumber() == null || model.getModelNumber().isBlank()) {
             return;
@@ -62,6 +65,25 @@ public class RecallSyncService {
         safetyKoreaRecallClient.searchByModelName(model.getModelNumber()).stream()
                 .filter(recall -> isMatchingRecall(model, recall))
                 .forEach(recall -> saveProductRecall(product, recall));
+    }
+
+    private ProductModelEntity resolveProductModel(ProductEntity product) {
+        if (product.getModel() != null) {
+            return product.getModel();
+        }
+
+        ProductSourceEntity source = product.getSource();
+        if (source == null || source.getModelNumber() == null || source.getModelNumber().isBlank()) {
+            return null;
+        }
+
+        ProductModelEntity model = productModelRepository.findByModelNumber(source.getModelNumber())
+                .orElseGet(() -> productModelRepository.save(ProductModelEntity.builder()
+                        .brandName(source.getBrandName())
+                        .modelNumber(source.getModelNumber())
+                        .build()));
+        product.connectModel(model);
+        return model;
     }
 
     private boolean isMatchingRecall(

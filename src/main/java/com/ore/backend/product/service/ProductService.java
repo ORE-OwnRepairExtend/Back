@@ -72,7 +72,7 @@ public class ProductService {
             source = findProductSource(request.getSourceId());
             validateSourceOwner(source, user);
 
-            Optional<ProductModelEntity> modelOptional = findModelBySource(source);
+            Optional<ProductModelEntity> modelOptional = resolveModelBySource(source);
 
             if (modelOptional.isPresent()) {
                 model = modelOptional.get();
@@ -130,15 +130,21 @@ public class ProductService {
         }
     }
 
-    // 모델 번호 기반 제품 모델 조회
-    private Optional<ProductModelEntity> findModelBySource(ProductSourceEntity source) {
+    // OCR 또는 사용자가 확인한 모델 정보를 제품 모델로 연결
+    private Optional<ProductModelEntity> resolveModelBySource(ProductSourceEntity source) {
         String modelNumber = source.getModelNumber();
 
         if (modelNumber == null || modelNumber.isBlank()) {
             return Optional.empty();
         }
 
-        return productModelRepository.findByModelNumber(modelNumber);
+        return productModelRepository.findByModelNumber(modelNumber)
+                .or(() -> Optional.of(productModelRepository.save(
+                        ProductModelEntity.builder()
+                                .brandName(source.getBrandName())
+                                .modelNumber(modelNumber)
+                                .build()
+                )));
     }
 
     // 매뉴얼 필수 조건 검증
