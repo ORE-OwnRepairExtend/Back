@@ -99,6 +99,10 @@ public class ProductEntity {
         this.isFavorite = false;
     }
 
+    public void connectModel(ProductModelEntity model) {
+        this.model = model;
+    }
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
