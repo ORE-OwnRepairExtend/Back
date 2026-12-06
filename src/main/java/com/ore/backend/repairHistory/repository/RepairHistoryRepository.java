@@ -29,6 +29,8 @@ public interface RepairHistoryRepository extends JpaRepository<RepairHistoryEnti
     // 제품의 수리 이력 존재 여부 확인
     boolean existsByProduct_ProductId(UUID productId);
 
+    long countByProduct_ProductId(UUID productId);
+
     // 제품 ID 목록 중 수리 이력이 존재하는 제품 ID 목록 조회
     @Query("""
             select distinct rh.product.productId

@@ -48,6 +48,7 @@ public enum ErrorCode {
     FORBIDDEN_OWNERSHIP_TRANSFER(HttpStatus.FORBIDDEN, "해당 소유권 이전 요청을 처리할 권한이 없습니다."),
     FORBIDDEN_REPAIR_HISTORY_MODIFICATION(HttpStatus.FORBIDDEN, "소유권 이전 전 등록된 수리 이력은 수정하거나 삭제할 수 없습니다."),
     FORBIDDEN_PRODUCT_ACCESS(HttpStatus.FORBIDDEN, "해당 제품에 접근할 권한이 없습니다."),
+    FORBIDDEN_SALE_CARD(HttpStatus.FORBIDDEN, "제품 소유자만 판매 카드를 생성할 수 있습니다."),
 
     // 404
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."),
@@ -76,7 +77,8 @@ public enum ErrorCode {
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다."),
     IMAGE_UPLOAD_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "이미지 업로드 중 오류가 발생했습니다."),
     IMAGE_URL_GENERATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "이미지 접근 URL 생성에 실패했습니다."),
-    AI_RESPONSE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "AI 응답 생성 중 오류가 발생했습니다.");
+    AI_RESPONSE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "AI 응답 생성 중 오류가 발생했습니다."),
+    SALE_CARD_GENERATION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "판매 카드 생성 중 오류가 발생했습니다.");
 
     private final HttpStatus status;
     private final String message;

@@ -8,6 +8,8 @@ import com.ore.backend.productManual.dto.AiProductManualResponse;
 import com.ore.backend.productManual.dto.AiProductManualRequest;
 import com.ore.backend.productSource.dto.AiOcrRequest;
 import com.ore.backend.productSource.dto.AiOcrResponse;
+import com.ore.backend.saleCard.dto.AiSaleCardRequest;
+import com.ore.backend.saleCard.dto.AiSaleCardResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -92,6 +94,33 @@ public class AiClient {
 
         } catch (Exception e) {
             throw new CustomException(ErrorCode.AI_RESPONSE_FAILED);
+        }
+    }
+
+    // 제품 관리 정보를 AI 서버에 전달하여 판매 카드 점수와 분석 내용 생성 요청
+    public AiSaleCardResponse generateSaleCard(AiSaleCardRequest request) {
+        try {
+            RestClient restClient = restClientBuilder
+                    .baseUrl(aiServerUrl)
+                    .build();
+
+            AiSaleCardResponse response = restClient.post()
+                    .uri("/ai/sale-cards/analyze")
+                    .body(request)
+                    .retrieve()
+                    .body(AiSaleCardResponse.class);
+
+            if (response == null || response.getScore() == null
+                    || response.getScore() < 0 || response.getScore() > 100
+                    || response.getAnalysis() == null || response.getAnalysis().isBlank()) {
+                throw new CustomException(ErrorCode.SALE_CARD_GENERATION_FAILED);
+            }
+
+            return response;
+        } catch (CustomException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new CustomException(ErrorCode.SALE_CARD_GENERATION_FAILED);
         }
     }
 }

@@ -9,6 +9,8 @@ import java.util.UUID;
 
 public interface ProductRecallRepository extends JpaRepository<ProductRecallEntity, UUID> {
 
+    boolean existsByProduct_ProductId(UUID productId);
+
     boolean existsByProduct_ProductIdAndRecall_RecallId(UUID productId, UUID recallId);
 
     @EntityGraph(attributePaths = {"product", "product.user", "recall"})
